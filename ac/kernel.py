@@ -1,9 +1,10 @@
-"""NADI Kernel 2.1.0 — persistent functional-state orchestrator."""
+"""NADI Kernel 2.2.0 — persistent functional-state orchestrator."""
 
 from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import secrets
 import threading
@@ -30,7 +31,7 @@ from .sapa import SapaGate
 from .util import atomic_write_text, clamp, monotonic_ms, utc_now_iso
 
 
-NADI_KERNEL_VERSION = "2.1.0"
+NADI_KERNEL_VERSION = "2.2.0"
 
 
 class Kernel:
@@ -339,7 +340,9 @@ class Kernel:
         """Advance the entire functional consciousness loop by one cognitive cycle."""
         with self._lock:
             t0 = monotonic_ms()
-            step_dt = dt if dt is not None else self.config.tick_interval_sec
+            step_dt = float(dt if dt is not None else self.config.tick_interval_sec)
+            if not math.isfinite(step_dt) or step_dt < 0.0 or step_dt > 300.0:
+                raise ValueError("dt must be finite and within 0..300 seconds")
             has_input = bool(stimulus and stimulus.strip())
             active_memory = self._memory_for_scope(memory_scope) if memory_scope is not None else self.memory
 

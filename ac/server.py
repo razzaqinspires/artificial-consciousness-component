@@ -22,7 +22,7 @@ from .kernel import Kernel
 
 
 _API_PREFIX = "/v1"
-NADI_SERVICE_VERSION = "2.1.0"
+NADI_SERVICE_VERSION = "2.2.0"
 _DEFAULT_MAX_BODY = 1_048_576
 _DEFAULT_RATE_LIMIT = 120
 _DEFAULT_RATE_WINDOW = 60.0
@@ -99,6 +99,7 @@ def _build_prompt_context(
         f"valence={float(affect.get('valence', 0.0)):+.2f}; "
         f"arousal={float(affect.get('arousal', 0.35)):.2f}; "
         f"empathy={float(affect.get('empathy_resonance', 0.5)):.2f}\n"
+        f"Mood profile: {json.dumps(affect.get('mood_profile', {}), ensure_ascii=False, sort_keys=True)}\n"
         f"Neuromodulator model: DA={float(neuro.get('dopamine', 0.5)):.2f}; "
         f"5-HT={float(neuro.get('serotonin', 0.5)):.2f}; "
         f"OXT={float(neuro.get('oxytocin', 0.5)):.2f}\n"
@@ -173,7 +174,7 @@ def create_sidecar_server(
 
     class NADIRequestHandler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
-        server_version = "NADI-Sidecar/2.1"
+        server_version = "NADI-Sidecar/2.2.0"
         sys_version = ""
 
         def setup(self) -> None:

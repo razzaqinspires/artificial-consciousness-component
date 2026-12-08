@@ -65,12 +65,71 @@ class AffectState:
             self.occ_profile[k] = round(self.occ_profile[k] + r * (base - self.occ_profile[k]), 4)
         self.dominant_emotion = max(self.occ_profile.items(), key=lambda item: item[1])[0]
 
+    def mood_profile(self) -> Dict[str, Any]:
+        """Return transparent, bounded mood telemetry for the host application.
+
+        Percentages are computational indicators derived from OCC and dimensional
+        state; they are not calibrated psychometrics or evidence of subjective feeling.
+        """
+        valence_percent = round(clamp((self.valence + 1.0) * 50.0, 0.0, 100.0))
+        arousal_percent = round(clamp(self.arousal * 100.0, 0.0, 100.0))
+        regulation_percent = round(clamp(self.dominance * 100.0, 0.0, 100.0))
+        empathy_percent = round(clamp(self.empathy_resonance * 100.0, 0.0, 100.0))
+        stability_percent = round(clamp((1.0 - abs(self.arousal - 0.35)) * 100.0, 0.0, 100.0))
+        overall = round(clamp(
+            0.35 * valence_percent + 0.20 * stability_percent
+            + 0.20 * regulation_percent + 0.25 * empathy_percent,
+            0.0, 100.0,
+        ))
+        emotion = str(self.dominant_emotion or "calm").lower()
+        intensity_band = (
+            "low" if overall < 30 else "moderate" if overall < 55
+            else "balanced" if overall < 75 else "elevated" if overall < 90 else "very strong"
+        )
+        statuses = {
+            "joy": "positive / joyful", "distress": "sensitive / needs-care",
+            "hope": "optimistic / constructive", "fear": "cautious / high-alert",
+            "gratitude": "appreciative", "anger": "tense / regulated",
+            "curiosity": "curious / exploratory", "compassion": "empathetic / supportive",
+            "calm": "calm / balanced",
+        }
+        guidance = {
+            "joy": "warm, positive, and still precise",
+            "distress": "patient, validating, supportive, and non-judgmental",
+            "hope": "constructive, encouraging, and realistic",
+            "fear": "careful, explicit about uncertainty, and reassuring without false promises",
+            "gratitude": "appreciative without excessive familiarity",
+            "anger": "calm, de-escalating, factual, and non-confrontational",
+            "curiosity": "explanatory, exploratory, and clear",
+            "compassion": "empathetic, attentive, and practical",
+            "calm": "balanced, clear, and context-sensitive",
+        }
+        occ_percentages = {
+            key: round(clamp(float(value) * 100.0, 0.0, 100.0))
+            for key, value in (self.occ_profile or {}).items()
+        }
+        return {
+            "overall_percent": overall,
+            "intensity_band": intensity_band,
+            "status": statuses.get(emotion, "mixed / transitioning"),
+            "dominant_emotion": emotion,
+            "valence_percent": valence_percent,
+            "arousal_percent": arousal_percent,
+            "regulation_percent": regulation_percent,
+            "empathy_percent": empathy_percent,
+            "stability_percent": stability_percent,
+            "occ_percentages": occ_percentages,
+            "response_guidance": guidance.get(emotion, "balanced, clear, and context-sensitive"),
+            "scale": "bounded computational indicators; not clinical or psychometric measurements",
+        }
+
     def to_dict(self) -> Dict[str, Any]:
         data = asdict(self)
         data["valence"] = round(self.valence, 4)
         data["arousal"] = round(self.arousal, 4)
         data["dominance"] = round(self.dominance, 4)
         data["empathy_resonance"] = round(self.empathy_resonance, 4)
+        data["mood_profile"] = self.mood_profile()
         return data
 
     @classmethod

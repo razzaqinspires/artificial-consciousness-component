@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "package": "ac-kernel-nadi",
+  "version": "2.2.0",
+  "sourceRepository": "https://github.com/razzaqinspires/artificial-consciousness-component",
+  "sourceCommit": null,
+  "sourceSnapshot": "AC v2.2.0 derived from supplied Ocha v1.10.77 source snapshot; original AC v2.1.2 snapshot retained separately; INTEROCEPTION exact linear relaxation integration added; NADI HTTP API v1 preserved; no Git metadata available",
+  "sourceArchiveSha256": null,
+  "compatibleOchaVersion": "1.10.77",
+  "integrationContract": "Ocha NADI HTTP API v1",
+  "independentBase": true,
+  "defaultRemoteRef": "16c2fa6e1b500745f260bcf091284a6e18726883",
+  "note": "AC v2.2.0 changes INTEROCEPTION numerical integration only. Ocha compatibility remains through NADI HTTP API v1. No Git commit, remote push, VPS deployment, or live runtime verification is claimed."
+}

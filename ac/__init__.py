@@ -1,4 +1,4 @@
-"""AC-Kernel NADI v2.1.0 — Functional Artificial Consciousness Kernel for Stateful Agents."""
+"""AC-Kernel NADI v2.2.0 — Functional Artificial Consciousness Kernel for Stateful Agents."""
 
 from .config import ACConfig
 from .kernel import Kernel
@@ -13,7 +13,7 @@ from .adapters import (
     WebhookAdapter,
 )
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 __all__ = [
     "ACConfig",
     "Kernel",

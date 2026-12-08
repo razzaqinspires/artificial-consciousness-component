@@ -1,8 +1,30 @@
-# AC-Kernel NADI 2.1.0
+# AC-Kernel NADI 2.2.0
 
 AC-Kernel NADI adalah komponen Python modular untuk mensimulasikan dan mengelola *operational self-state* agen: heartbeat terjadwal, homeostasis, model-diri prediktif, dinamika afektif sintetis, deliberasi kebijakan, konsolidasi memori, dan ledger integritas SHA-256. Komponen ini dirancang independen dari aplikasi host seperti Ocha Lidya AI.
 
 > **Batas klaim:** nama proyek merujuk pada riset/arsitektur kesadaran buatan. Implementasi ini adalah model komputasional dan tidak membuktikan pengalaman subjektif, sentience, emosi biologis, atau kesadaran fenomenal.
+
+## Perubahan 2.2.0 — INTEROCEPTION exact integration
+
+- Energy, thermal-load and social-battery relaxation now use the closed-form solution of their linear differential equations for constant effort over each update.
+- The update remains bounded to `dt` in `0..300` seconds, applies social interaction as one impulse, and preserves the existing one-second nonlinear allostatic-load tracking cadence.
+- NADI HTTP API v1 and the persisted INTEROCEPTION field schema remain unchanged.
+- This is a numerical integration improvement; values remain synthetic computational proxies, not biological measurements or evidence of subjective experience.
+
+## Perubahan 2.1.2
+
+- Tambahkan profil mood komputasional dengan indeks keseluruhan, band intensitas, status emosi dominan, valence, arousal, regulation, empathy, stability, serta persentase intensitas OCC.
+- Sertakan `mood_profile` pada serialisasi affect dan konteks prompt NADI tanpa mengubah kontrak HTTP API v1.
+- Ocha mengirim stimulus per giliran ke `/v1/perceive` dengan scope pengirim terisolasi dan `persist_stimulus=False`; teks mentah tidak disimpan oleh NADI.
+- Panduan respons memengaruhi tone/pacing saja, bukan fakta, izin, privasi, atau keselamatan.
+- Indeks keseluruhan menggunakan bobot 35% valence-positive, 20% stability, 20% regulation/dominance, dan 25% empathy resonance. Band: <30 low, <55 moderate, <75 balanced, <90 elevated, selain itu very strong. Persentase OCC adalah intensitas independen, bukan probabilitas yang harus berjumlah 100%. Angka merupakan indikator komputasional, bukan pengukuran klinis atau bukti emosi subjektif.
+
+## Perubahan 2.1.1
+
+- MIMPI menggunakan fingerprint SHA-256 dari jendela episode; pemanggilan ulang pada jendela identik dilewati tanpa menggandakan insight atau memulihkan state dua kali.
+- Konsolidasi multi-block ditulis melalui satu atomic ledger flush; block historis tetap append-only.
+- INTEROCEPTION membatasi integrasi numerik ke substep maksimum 1 detik, memproses impuls interaksi sosial satu kali, dan menolak delta non-finite/negatif/lebih dari 300 detik.
+- Tambahan regression untuk idempotensi setelah restart, jendela baru, stabilitas delta 300 detik, dan validasi input waktu.
 
 ## Perubahan 2.1.0
 
@@ -126,3 +148,37 @@ python test_prime.py
 ```
 
 Suite dasar menguji genesis/hash-chain, recall/konsolidasi, bridge/consent, dan HTTP sidecar. Suite tambahan menguji isolasi scope, non-persistensi pesan privat, lifecycle heartbeat, API perceive/commit, penolakan binding publik tanpa token, process lock, karantina snapshot korup, dan autentikasi Bearer.
+
+
+## Ocha two-base release compatibility
+
+This is the independent Artificial Consciousness Component base. Ocha Lidya v1.10.77 connects through the secured NADI HTTP API v1. This paired local snapshot is package version `2.2.0`; the supplied workspace has no Git metadata, so no new commit SHA is claimed. Install this package as the sibling directory `../artificial-consciousness-component` next to the Ocha application. Ocha `config/runtime.json` already selects that sibling path through `nadi.sourceDir`. If unset, Ocha retains its configured remote commit pin `16c2fa6e1b500745f260bcf091284a6e18726883` (package version `2.1.0`). The Python source must remain in this repository/base; do not copy `ac/` into the Ocha Node.js repository.
+
+Keep the AC component in its own directory and Git root. Do not copy `ac/` into the Ocha Node.js repository. The Ocha package `config/runtime.json` selects `../artificial-consciousness-component`; its configured remote ref remains a fallback only when `sourceDir` is cleared. See `OCHA_COMPONENT_RELEASE.json` for release provenance and compatibility metadata.
+
+The model variables are computational state proxies. The package does not demonstrate subjective consciousness, biological emotion, or human physiology.
+
+
+## v2.1.1 maintenance details (historical)
+
+MIMPI now identifies its selected episodic window by a deterministic SHA-256 fingerprint, stores that marker with the generated consolidation blocks, and skips repeat processing of the same window. `EternalMemory.append_many()` writes one derived consolidation batch with one atomic ledger flush; prior ledger records are not modified.
+
+INTEROCEPTION now integrates elapsed time in substeps of at most one second (up to 300 seconds), applies the social interaction impulse once per call, and rejects invalid time deltas. These changes improve numerical stability and repeatability; they are not biological models. See the maintenance report for equations, measured behavior, tests, and follow-up experiments.
+
+For the paired Ocha snapshot, set `nadi.sourceDir` to `.private/artificial-consciousness-component` in Ocha `config/runtime.json`. This local package has no Git commit metadata. With that variable unset, the existing Ocha remote commit pin remains the 2.1.0 fallback.
+
+## Maintenance and research evidence
+
+See [`ARTIFICIAL_CONSCIOUSNESS_MAINTENANCE_REPORT.md`](ARTIFICIAL_CONSCIOUSNESS_MAINTENANCE_REPORT.md) for the subsystem review, measured stability findings, test evidence and follow-up experiments.
+
+
+## Ocha operator workspace and independent Git publishing
+
+When paired with Ocha v1.10.60, the AC source is co-located at `.private/artificial-consciousness-component` inside the Ocha operator workspace. This directory becomes an independent nested Git checkout of `razzaqinspires/artificial-consciousness-component` on `main`; it is never staged by the parent Ocha repository. Run `npm run ac:git:setup` from the Ocha root to clone the canonical remote history before applying the local source snapshot. Authentication uses the shared `GITHUB_PAT`, which must have least-privilege Contents read/write access to both the Ocha and AC repositories.
+
+The AC watcher excludes `.git`, `.env` (except the safe `.env.example` template), local configuration, credentials directories, private keys/certificates, database files, NADI ledgers and runtime state, caches, virtual environments and build outputs. It rejects symlinks, special files, secret-pattern matches, noncanonical remotes and divergent branch histories. The watcher runs only while Ocha's Node.js process is alive. The model source version is v2.2.0, retaining the additive affect-profile serialization and adding exact INTEROCEPTION linear relaxation; no subjective-consciousness claims are made.
+
+
+## Mood telemetry (introduced in v2.1.2; retained in v2.2.0)
+
+`AffectState.mood_profile()` exposes bounded percentages for overall affect, valence, arousal, regulation/dominance, empathy, stability and each OCC component. `AffectState.to_dict()` includes this profile, so existing NADI `/v1/status` consumers receive it without a route or schema-version change. Older snapshots remain valid because mood telemetry is derived at serialization time. These percentages are internal model indicators, not clinical measurements or subjective experience.

@@ -97,12 +97,12 @@ class EternalMemory:
             index=0,
             timestamp=utc_now_iso(),
             kind="genesis",
-            content="AC-Kernel NADI v2.1.0 Genesis Block — Eternal Hash-Chain Initialized",
+            content="AC-Kernel NADI v2.1.2 Genesis Block — Eternal Hash-Chain Initialized",
             salience=1.0,
             affect_valence=0.2,
             tags=["genesis", "nadi", "v2"],
             prev_hash=GENESIS_PREV_HASH,
-            embedding=self.embedder.embed("AC-Kernel NADI v2.1.0 Genesis Block"),
+            embedding=self.embedder.embed("AC-Kernel NADI v2.1.2 Genesis Block"),
         ).seal()
         self.blocks = [genesis]
         self._flush()
@@ -140,6 +140,47 @@ class EternalMemory:
         self.blocks.append(block)
         self._flush()
         return block
+
+    def append_many(self, entries: List[Dict[str, Any]]) -> List[MemoryBlock]:
+        """Atomically append a related group of blocks with one ledger flush.
+
+        The method preserves every existing block and restores the in-memory list if
+        the atomic ledger replacement fails. It is intended for multi-record derived
+        operations such as one MIMPI consolidation window.
+        """
+        if not entries:
+            return []
+
+        original_blocks = self.blocks
+        pending: List[MemoryBlock] = []
+        previous_hash = self.head_hash
+        start_index = len(original_blocks)
+
+        for offset, entry in enumerate(entries):
+            content = str(entry.get("content", "")).strip()
+            if not content:
+                raise ValueError("Memory block content cannot be empty")
+            block = MemoryBlock(
+                index=start_index + offset,
+                timestamp=utc_now_iso(),
+                kind=str(entry.get("kind", "episodic")),
+                content=content,
+                salience=round(clamp(entry.get("salience", 0.5)), 6),
+                affect_valence=round(clamp(entry.get("affect_valence", 0.0), -1.0, 1.0), 6),
+                tags=list(entry.get("tags") or []),
+                prev_hash=previous_hash,
+                embedding=[round(x, 6) for x in self.embedder.embed(content)],
+            ).seal()
+            pending.append(block)
+            previous_hash = block.block_hash
+
+        self.blocks = [*original_blocks, *pending]
+        try:
+            self._flush()
+        except Exception:
+            self.blocks = original_blocks
+            raise
+        return pending
 
     def verify_chain(self) -> Tuple[bool, str]:
         """Verify cryptographic integrity of every block from genesis to head."""

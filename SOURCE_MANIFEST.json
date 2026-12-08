@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "package": "ac-kernel-nadi",
+  "version": "2.2.0",
+  "compatibleOchaVersion": "1.10.77",
+  "integrationContract": "Ocha NADI HTTP API v1",
+  "sourceCommit": null,
+  "sourceArchiveSha256": "cbf73a1346923898eb25f575d38fada310be87f63604ee828921687f2e752876",
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "size": 573,
+      "sha256": "74bc7bab5b3fce661261e9be0032df24dcbf97745504765fa0bfa36105432caf"
+    },
+    {
+      "path": ".gitignore",
+      "size": 673,
+      "sha256": "5d465a51f3b33ce77eba5eba255a94eac8911b0c3d836165929d56f2463fd2e5"
+    },
+    {
+      "path": "ARTIFICIAL_CONSCIOUSNESS_MAINTENANCE_REPORT.md",
+      "size": 22425,
+      "sha256": "87306643b3f925ade2846915de2fa516fc9d362c394133ee817acfc375af22f4"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "size": 6559,
+      "sha256": "57a3444c892526fd73b2a032beade811574218b3a83aa2339929ef9505a02f14"
+    },
+    {
+      "path": "OCHA_COMPONENT_RELEASE.json",
+      "size": 865,
+      "sha256": "37b964ea70676f93db21ad3886e0d1414f1f7feb6371b750fe913311eadc7e4d"
+    },
+    {
+      "path": "README.md",
+      "size": 13155,
+      "sha256": "8d1cec8811cad1960b46b8238f41e8fcaba60dee81a77f6d343f4cd13ab65fe9"
+    },
+    {
+      "path": "ac/__init__.py",
+      "size": 660,
+      "sha256": "f362cabc0c910ffa456387d3db858898a1aee59bf8bd44d0ad4c440bf82d8517"
+    },
+    {
+      "path": "ac/__main__.py",
+      "size": 129,
+      "sha256": "41c2295c536faf269495b045ab394b7cbcd149f6f194327d3e2590c6d9492e18"
+    },
+    {
+      "path": "ac/adapters.py",
+      "size": 5510,
+      "sha256": "b53eea9c52ecbfcffb0cf335aadfc7e3feb03e55a133355e2a2c0c2e5ed0fd80"
+    },
+    {
+      "path": "ac/appraise_llm.py",
+      "size": 2646,
+      "sha256": "f45d00d4c49b7abe26d6f86bf9542d0b9120123b0eafad719f00d92e6608e286"
+    },
+    {
+      "path": "ac/bridge.py",
+      "size": 3973,
+      "sha256": "2de70f1a92a89c51f774f12942c0c2e61831fa1e4f72252230474db40a3adc54"
+    },
+    {
+      "path": "ac/cli.py",
+      "size": 5235,
+      "sha256": "009df83bb92d3f45b8515a31ae7036c84f4ba9628c64397f67356b0f9564f6ce"
+    },
+    {
+      "path": "ac/config.py",
+      "size": 2562,
+      "sha256": "87b72255be67066ab41c1e2a2950fe7b4d1283b437a1cb99d0a2b73c69f30251"
+    },
+    {
+      "path": "ac/diri.py",
+      "size": 2298,
+      "sha256": "f725d682bcdbbcfce5e960c145c7fabee8a47de9f757cde84b5b6445ee1407ff"
+    },
+    {
+      "path": "ac/ingat.py",
+      "size": 9390,
+      "sha256": "0b60f704aa40885af56404e448ab749992bbf66c49dba28133d2a40d0b7683ce"
+    },
+    {
+      "path": "ac/intero.py",
+      "size": 4522,
+      "sha256": "dbe9ed990ab46808830db869d76c86f3435f2c6e24bdb5d2d179c7d49f87e296"
+    },
+    {
+      "path": "ac/kehendak.py",
+      "size": 4559,
+      "sha256": "2d11ec5a765d42f75e4f568bd79073cf734262029a814590a93116d34424b966"
+    },
+    {
+      "path": "ac/kernel.py",
+      "size": 29625,
+      "sha256": "1e77eca229211fb665b2d13e4343ca639c97d51a8cf6fc5c46b160d1a909b1aa"
+    },
+    {
+      "path": "ac/metrics.py",
+      "size": 2455,
+      "sha256": "47d5a760f3a76e62eabbfb97f8c7b0e65325b3a765f4d6fd8bbc6114969b7abe"
+    },
+    {
+      "path": "ac/mimpi.py",
+      "size": 5760,
+      "sha256": "e5c34855c3c723f4946daa9fd421ca587dac0d1d18cfcc892c42f50e8503a202"
+    },
+    {
+      "path": "ac/nadi.py",
+      "size": 1674,
+      "sha256": "96dd98bdee1b29b898984ec2552cd13c8007fd2dd8330a8846f7c42d6aba00b6"
+    },
+    {
+      "path": "ac/neuro.py",
+      "size": 3325,
+      "sha256": "f8b71dfc1218d0901e46bdddec89ce4c251f8d49548841e04b6be215ca0f22d1"
+    },
+    {
+      "path": "ac/panggung.py",
+      "size": 4032,
+      "sha256": "a1372556773330c3f2c2d18c0244fd64f3a019a4fa8a4942dd6574cae63e8b37"
+    },
+    {
+      "path": "ac/rasa.py",
+      "size": 9946,
+      "sha256": "3ce9632a629bb27d0b076e209c7e0a2aa691fb377891ee046527f9641db77f47"
+    },
+    {
+      "path": "ac/sapa.py",
+      "size": 2267,
+      "sha256": "a497ad5903d6e86d6f26a75a164e96efdaa4df13744e50eb0a9a84f1327ff2b2"
+    },
+    {
+      "path": "ac/server.py",
+      "size": 22706,
+      "sha256": "ae7c88091b09836c5a851a77d4dcd3cf2081ecaed9e910c4690d87a4fe2cd24a"
+    },
+    {
+      "path": "ac/util.py",
+      "size": 4949,
+      "sha256": "9e351512cf72e4f6fe9f06ab8d3fd5fc6db9c233707d52011eb62ab354eee330"
+    },
+    {
+      "path": "ac_config.example.json",
+      "size": 863,
+      "sha256": "5a5eba1e3d38e55037cd3195889401de0b27c9f61ce81c1848494fcb5f2b27f1"
+    },
+    {
+      "path": "examples/integrate.py",
+      "size": 1940,
+      "sha256": "00275bce94130a6ae7c1b52771ca263f3c7db6999b6c5f7859f517999aa0af75"
+    },
+    {
+      "path": "pack.py",
+      "size": 1061,
+      "sha256": "faa6c7b31a94c923405d191ba8e7c446f1658943806873e70b450912f0cde37e"
+    },
+    {
+      "path": "pyproject.toml",
+      "size": 362,
+      "sha256": "c2cc58df17df4cac654d970e9a33fa71af25acfc263e0ad576b4da30358f7983"
+    },
+    {
+      "path": "requirements.txt",
+      "size": 52,
+      "sha256": "94cc0312163e00fc0710c6f9cc2475b49ffe2a84811db57a502381eb60c81e1c"
+    },
+    {
+      "path": "selftest.py",
+      "size": 8194,
+      "sha256": "321eb7ebcadc8b3775c12996c363b4b82a88e7d6e9e23ff109e69d0fb6c41cb3"
+    },
+    {
+      "path": "test_prime.py",
+      "size": 11215,
+      "sha256": "77cff2ef37878aee04e5709f2656f9c3de2d57fcd4d967db07907723902fdac7"
+    },
+    {
+      "path": "tools/pack.py",
+      "size": 2172,
+      "sha256": "21ea81dfe98cbfc2093916d6dff5c4cc74559b7fa6e76cc0cb9c48dbe658a1e8"
+    }
+  ]
+}

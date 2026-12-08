@@ -6,7 +6,7 @@ from collections import Counter
 from typing import Any, Dict, List
 
 from .ingat import EternalMemory, MemoryBlock
-from .util import HybridMorphEmbedder, clamp, morph_stem, tokenize
+from .util import HybridMorphEmbedder, clamp, morph_stem, sha256_text, tokenize
 
 _STOPWORDS = {
     "yang", "dan", "di", "ke", "dari", "ini", "itu", "untuk", "dengan", "pada",
@@ -38,6 +38,20 @@ class Dreamer:
             }
 
         window = episodic[-max(2, batch_size) :]
+        window_fingerprint = sha256_text("\n".join(item.block_hash for item in window))
+        window_marker = f"mimpi-window-sha256:{window_fingerprint}"
+        if any(window_marker in block.tags for block in memory.blocks):
+            return {
+                "status": "skipped",
+                "reason": "window_already_consolidated",
+                "idempotent": True,
+                "window_fingerprint": window_fingerprint,
+                "nrem_replayed": len(window),
+                "nrem_clusters": 0,
+                "rem_motifs": [],
+                "rem_insights_created": 0,
+                "insights": [],
+            }
 
         # --- Stage 1: NREM Replay & Redundancy Clustering ---
         clusters: List[List[MemoryBlock]] = []
@@ -64,42 +78,61 @@ class Dreamer:
         top_motifs = [word for word, _ in stem_counts.most_common(5)]
         mean_valence = round(total_valence / len(window), 4)
 
-        insights_created: List[Dict[str, Any]] = []
-        # Synthesize cluster-level semantic summaries for recurring clusters
+        pending_entries: List[Dict[str, Any]] = []
+        # Synthesize cluster-level semantic summaries for recurring clusters.
         for cluster in clusters:
             if len(cluster) >= 2:
                 representative = max(cluster, key=lambda b: b.salience)
                 summary = (
                     f"[NREM-Consolidated x{len(cluster)}] Tema berulang: {representative.content}"
                 )
-                block = memory.append(
-                    content=summary,
-                    kind="semantic",
-                    salience=clamp(representative.salience + 0.12),
-                    affect_valence=mean_valence,
-                    tags=["nrem", "consolidated", *top_motifs[:2]],
-                )
-                insights_created.append({"index": block.index, "kind": block.kind, "content": block.content})
+                pending_entries.append({
+                    "content": summary,
+                    "kind": "semantic",
+                    "salience": clamp(representative.salience + 0.12),
+                    "affect_valence": mean_valence,
+                    "tags": ["nrem", "consolidated", *top_motifs[:2], window_marker],
+                })
 
-        # Synthesize cross-episode REM associative insight
+        # Synthesize cross-episode REM associative insight.
         if top_motifs:
             motif_str = ", ".join(top_motifs)
             rem_text = (
                 f"[REM-Synthesis] Pola lintas-episodik terdeteksi pada motif ({motif_str}) "
                 f"dari {len(window)} episode dengan valensi rata-rata {mean_valence:+.2f}."
             )
-            rem_block = memory.append(
-                content=rem_text,
-                kind="insight",
-                salience=clamp(0.68 + 0.04 * len(top_motifs)),
-                affect_valence=mean_valence,
-                tags=["rem", "insight", *top_motifs[:3]],
-            )
-            insights_created.append({"index": rem_block.index, "kind": rem_block.kind, "content": rem_block.content})
+            pending_entries.append({
+                "content": rem_text,
+                "kind": "insight",
+                "salience": clamp(0.68 + 0.04 * len(top_motifs)),
+                "affect_valence": mean_valence,
+                "tags": ["rem", "insight", *top_motifs[:3], window_marker],
+            })
 
+        if not pending_entries:
+            return {
+                "status": "skipped",
+                "reason": "no_consolidation_candidates",
+                "idempotent": False,
+                "window_fingerprint": window_fingerprint,
+                "nrem_replayed": len(window),
+                "nrem_clusters": len(clusters),
+                "rem_motifs": top_motifs,
+                "rem_insights_created": 0,
+                "insights": [],
+            }
+
+        # One atomic ledger flush prevents partial multi-block consolidation on interruption.
+        created = memory.append_many(pending_entries)
+        insights_created = [
+            {"index": block.index, "kind": block.kind, "content": block.content}
+            for block in created
+        ]
         quality = clamp(0.55 + 0.08 * len(insights_created) + 0.02 * len(window))
         return {
             "status": "completed",
+            "idempotent": False,
+            "window_fingerprint": window_fingerprint,
             "nrem_replayed": len(window),
             "nrem_clusters": len(clusters),
             "rem_motifs": top_motifs,

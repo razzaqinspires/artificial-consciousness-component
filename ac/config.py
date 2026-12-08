@@ -1,4 +1,4 @@
-"""Configuration management for AC-Kernel NADI v2.1.0."""
+"""Configuration management for AC-Kernel NADI v2.2.0."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Any, Dict
 
 @dataclass
 class ACConfig:
-    """Central runtime configuration for AC-Kernel NADI v2.1.0."""
+    """Central runtime configuration for AC-Kernel NADI v2.2.0."""
 
     agent_name: str = "NADI"
     persona_role: str = "Stateful Synthetic Companion"

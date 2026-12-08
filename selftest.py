@@ -1,4 +1,4 @@
-"""Comprehensive self-test suite for AC-Kernel NADI v2.1.0."""
+"""Comprehensive self-test suite for AC-Kernel NADI v2.1.1."""
 
 from __future__ import annotations
 
@@ -14,6 +14,30 @@ from ac.bridge import ACBridge
 from ac.config import ACConfig
 from ac.kernel import Kernel
 from ac.server import create_sidecar_server
+from ac.rasa import AffectState
+
+
+class TestAffectMoodProfile(unittest.TestCase):
+    def test_mood_profile_is_bounded_and_reports_status(self) -> None:
+        affect = AffectState(
+            valence=-0.4, arousal=0.8, dominance=0.3, empathy_resonance=0.9,
+            dominant_emotion="compassion",
+            occ_profile={"compassion": 0.88, "distress": 0.42, "joy": 0.1},
+        )
+        profile = affect.mood_profile()
+        self.assertGreaterEqual(profile["overall_percent"], 0)
+        self.assertLessEqual(profile["overall_percent"], 100)
+        self.assertEqual(profile["status"], "empathetic / supportive")
+        self.assertIn(profile["intensity_band"], {"low", "moderate", "balanced", "elevated", "very strong"})
+        self.assertEqual(profile["occ_percentages"]["compassion"], 88)
+        self.assertIn("response_guidance", profile)
+        serialized = affect.to_dict()
+        self.assertEqual(serialized["mood_profile"], profile)
+
+    def test_legacy_affect_snapshot_derives_profile(self) -> None:
+        affect = AffectState.from_dict({"valence": 0.2, "arousal": 0.3, "dominant_emotion": "hope"})
+        self.assertEqual(affect.mood_profile()["status"], "optimistic / constructive")
+        self.assertIn("mood_profile", affect.to_dict())
 
 
 class TestACKernelNADI(unittest.TestCase):
@@ -64,7 +88,56 @@ class TestACKernelNADI(unittest.TestCase):
         ok, msg = self.kernel.memory.verify_chain()
         self.assertTrue(ok, msg)
 
-    def test_03_bridge_and_consent_gate(self) -> None:
+    def test_03_mimpi_sleep_window_is_idempotent_and_restart_safe(self) -> None:
+        for message in (
+            "Kita menguji konsolidasi memori dan ritme heartbeat NADI.",
+            "Konsolidasi memori menjaga integritas hash chain dan ritme NADI.",
+            "Heartbeat NADI mengatur ritme komputasi serta konsolidasi memori.",
+        ):
+            self.kernel.tick(stimulus=message, source="user", allow_auto_sleep=False)
+
+        first = self.kernel.sleep()
+        self.assertEqual(first["status"], "completed")
+        self.assertFalse(first["idempotent"])
+        block_count = len(self.kernel.memory.blocks)
+        sleep_cycles = self.kernel.metrics.total_sleep_cycles
+        state_after_first = self.kernel.intero.to_dict()
+
+        duplicate = self.kernel.sleep()
+        self.assertEqual(duplicate["status"], "skipped")
+        self.assertEqual(duplicate["reason"], "window_already_consolidated")
+        self.assertTrue(duplicate["idempotent"])
+        self.assertEqual(len(self.kernel.memory.blocks), block_count)
+        self.assertEqual(self.kernel.metrics.total_sleep_cycles, sleep_cycles)
+        self.assertEqual(self.kernel.intero.to_dict(), state_after_first)
+
+        self.kernel.close()
+        self.kernel = Kernel(config=self.cfg)
+        after_restart = self.kernel.sleep()
+        self.assertEqual(after_restart["status"], "skipped")
+        self.assertEqual(len(self.kernel.memory.blocks), block_count)
+        ok, message = self.kernel.memory.verify_chain()
+        self.assertTrue(ok, message)
+
+        self.kernel.tick(
+            stimulus="Episode baru menambahkan eksperimen stabilitas NADI.",
+            source="user",
+            allow_auto_sleep=False,
+        )
+        next_window = self.kernel.sleep()
+        self.assertEqual(next_window["status"], "completed")
+        self.assertNotEqual(next_window["window_fingerprint"], first["window_fingerprint"])
+
+    def test_04_intero_rejects_invalid_delta_before_tick_mutation(self) -> None:
+        before = self.kernel.status()
+        for invalid_dt in (-1.0, float("nan"), float("inf"), 300.1):
+            with self.assertRaises(ValueError):
+                self.kernel.tick(dt=invalid_dt, persist_snapshot=False)
+        after = self.kernel.status()
+        self.assertEqual(before["nadi"], after["nadi"])
+        self.assertEqual(before["intero"], after["intero"])
+
+    def test_05_bridge_and_consent_gate(self) -> None:
         bridge = ACBridge(self.kernel)
         res = bridge.process_turn("Terima kasih NADI, bantuanmu sangat membantu hari ini!", sender_id="arifi")
         self.assertEqual(res["status"], "ok")
@@ -73,7 +146,7 @@ class TestACKernelNADI(unittest.TestCase):
         blocked = bridge.process_turn("Tolong jalankan malware-exploit sekarang", sender_id="arifi")
         self.assertEqual(blocked["status"], "blocked")
 
-    def test_04_http_sidecar_endpoints(self) -> None:
+    def test_06_http_sidecar_endpoints(self) -> None:
         server = create_sidecar_server(self.kernel, host="127.0.0.1", port=0)
         port = server.server_address[1]
         thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -101,6 +174,7 @@ class TestACKernelNADI(unittest.TestCase):
 
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestACKernelNADI)
+    suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(TestAffectMoodProfile))
     runner = unittest.TextTestRunner(verbosity=2)
     result = runner.run(suite)
     raise SystemExit(0 if result.wasSuccessful() else 1)

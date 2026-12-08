@@ -20,5 +20,5 @@ jobs:
         run: python -m compileall -q ac
       - name: Run base component tests
         run: python selftest.py
-      - name: Run NADI 2.1 regression tests
+      - name: Run NADI 2.1.1 regression tests
         run: python test_prime.py

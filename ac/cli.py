@@ -1,4 +1,4 @@
-"""Command-Line Interface for AC-Kernel NADI v2.1.0 (Mobile Termux / Desktop)."""
+"""Command-Line Interface for AC-Kernel NADI v2.2.0 (Mobile Termux / Desktop)."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from .server import create_sidecar_server
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="ac-nadi",
-        description="AC-Kernel NADI v2.1.0 — Functional Artificial Consciousness Kernel CLI",
+        description="AC-Kernel NADI v2.2.0 — Functional Artificial Consciousness Kernel CLI",
     )
     parser.add_argument(
         "--config",
@@ -130,7 +130,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.command == "serve":
         server = create_sidecar_server(kernel, host=args.host, port=args.port)
         addr, prt = server.server_address
-        print(f"AC-Kernel NADI v2.1.0 sidecar listening on http://{addr}:{prt}")
+        print(f"AC-Kernel NADI v2.2.0 sidecar listening on http://{addr}:{prt}")
         try:
             server.serve_forever()
         except KeyboardInterrupt:

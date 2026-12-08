@@ -32,6 +32,7 @@ class ACBridge:
             f"Dominant Emotion: {affect.get('dominant_emotion', 'calm')} "
             f"(valence={affect.get('valence', 0.0):+.2f}, arousal={affect.get('arousal', 0.35):.2f}, "
             f"empathy={affect.get('empathy_resonance', 0.5):.2f})\n"
+            f"Mood Profile: {affect.get('mood_profile', {})}\n"
             f"Neuromodulators: DA={neuro.get('dopamine', 0.5):.2f}, "
             f"5-HT={neuro.get('serotonin', 0.5):.2f}, OXT={neuro.get('oxytocin', 0.5):.2f}\n"
             f"Active Policy: {volition.get('selected_policy', 'respond_empathetically')} "
